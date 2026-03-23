@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Bright Future School System | Complete Admin Management</title>
+    <meta name="description" content="Bright Future School System — Admin portal for student registration, marksheets, fee management, and administration.">
+
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- App Styles -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- ======================== LOGIN PAGE ======================== -->
+    <div id="loginPage" class="login-container">
+        <div class="login-card">
+            <div class="school-logo-login">
+                <i class="fas fa-tree"></i>
+            </div>
+            <div class="login-header">
+                <h2>Bright Future School System</h2>
+                <p>12EB - Admin Portal</p>
+            </div>
+            <form id="loginForm">
+                <div class="input-group">
+                    <label><i class="fas fa-user"></i> Username</label>
+                    <input type="text" id="username" placeholder="Enter username" required>
+                </div>
+                <div class="input-group">
+                    <label><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="login-btn"><i class="fas fa-sign-in-alt"></i> Login</button>
+                <div class="forgot-link">
+                    <a href="#" id="forgotPasswordLink"><i class="fas fa-key"></i> Forgot Password?</a>
+                </div>
+                <div id="loginError" class="error-message"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================== FORGOT PASSWORD MODAL ======================== -->
+    <div id="forgotModal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title"><i class="fas fa-key"></i> Reset Password</h3>
+            <div class="input-group">
+                <label>Username</label>
+                <input type="text" id="resetUsername" placeholder="Enter your username">
+            </div>
+            <div class="input-group">
+                <label>Email Address (for recovery)</label>
+                <input type="email" id="resetEmail" placeholder="Enter registered email">
+            </div>
+            <div id="securityQuestion" style="display: none;">
+                <div class="input-group">
+                    <label>Security Question: What is your favorite subject?</label>
+                    <input type="text" id="securityAnswer" placeholder="Your answer">
+                </div>
+            </div>
+            <button id="sendResetBtn" class="btn btn-fullwidth" data-step="verify-user">
+                <i class="fas fa-paper-plane"></i> Verify & Reset
+            </button>
+            <button id="closeModalBtn" class="btn btn-secondary btn-fullwidth" style="margin-top: 10px;">Close</button>
+            <div id="resetMessage" class="reset-message"></div>
+        </div>
+    </div>
+
+    <!-- ======================== CHANGE PASSWORD MODAL ======================== -->
+    <div id="changePwdModal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title"><i class="fas fa-lock"></i> Change Password</h3>
+            <div class="input-group">
+                <label>Current Password</label>
+                <input type="password" id="currentPassword" placeholder="Enter current password">
+            </div>
+            <div class="input-group">
+                <label>New Password</label>
+                <input type="password" id="newPassword" placeholder="Enter new password (min 6 chars)">
+            </div>
+            <div class="input-group">
+                <label>Confirm New Password</label>
+                <input type="password" id="confirmPassword" placeholder="Confirm new password">
+            </div>
+            <button id="changePasswordBtn" class="btn btn-fullwidth">
+                <i class="fas fa-save"></i> Update Password
+            </button>
+            <button id="closeChangePwdModal" class="btn btn-secondary btn-fullwidth" style="margin-top: 10px;">Cancel</button>
+        </div>
+    </div>
+
+    <!-- ======================== MAIN APPLICATION ======================== -->
+    <div id="mainApp" class="main-app">
+        <div class="container">
+
+            <!-- School Header -->
+            <div class="school-header no-print">
+                <div class="logo-area">
+                    <div class="logo-icon">
+                        <i class="fas fa-tree"></i>
+                    </div>
+                    <div class="school-title">
+                        <h1>Bright Future School System</h1>
+                        <p>Affiliated with 12EB | Excellence in Education</p>
+                    </div>
+                </div>
+                <div class="admin-controls">
+                    <div class="admin-badge">
+                        <i class="fas fa-user-shield"></i> <span id="adminName">Admin</span>
+                        <span id="adminRoleBadge" class="admin-role-badge"></span>
+                    </div>
+                    <button id="changePasswordBtnHeader" class="change-pwd-btn">
+                        <i class="fas fa-key"></i> Change Password
+                    </button>
+                    <button id="createAdminBtn" class="btn btn-create-admin">
+                        <i class="fas fa-user-plus"></i> Create Admin
+                    </button>
+                    <button id="logoutBtnMain" class="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="nav-tabs no-print">
+                <button class="tab-btn active" data-tab="students"><i class="fas fa-users"></i> Students</button>
+                <button class="tab-btn" data-tab="marks"><i class="fas fa-chart-line"></i> Marksheets</button>
+                <button class="tab-btn" data-tab="fees"><i class="fas fa-money-bill"></i> Fee Management</button>
+                <button class="tab-btn" data-tab="admins"><i class="fas fa-user-cog"></i> Admin Management</button>
+            </div>
+
+            <!-- ======== Students Tab ======== -->
+            <div id="studentsTab" class="tab-content active">
+                <div class="card">
+                    <h3><i class="fas fa-user-plus"></i> Register New Student</h3>
+                    <form id="studentForm">
+                        <input type="hidden" id="editStudentId">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Full Name *</label>
+                                <input type="text" id="studentName" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Father's Name</label>
+                                <input type="text" id="fatherName">
+                            </div>
+                            <div class="form-group">
+                                <label>Class *</label>
+                                <select id="studentClass" required>
+                                    <option>Nursery</option>
+                                    <option>KG</option>
+                                    <option>1st</option>
+                                    <option>2nd</option>
+                                    <option>3rd</option>
+                                    <option>4th</option>
+                                    <option>5th</option>
+                                    <option>6th</option>
+                                    <option>7th</option>
+                                    <option>8th</option>
+                                    <option>9th</option>
+                                    <option>10th</option>
+                                    <option>11th</option>
+                                    <option>12th</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Section</label>
+                                <input type="text" id="section">
+                            </div>
+                            <div class="form-group">
+                                <label>Roll Number</label>
+                                <input type="text" id="rollNo">
+                            </div>
+                            <div class="form-group">
+                                <label>Date of Birth</label>
+                                <input type="date" id="dob">
+                            </div>
+                            <div class="form-group">
+                                <label>Parent Contact</label>
+                                <input type="text" id="parentContact" placeholder="e.g., 0300-1234567">
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="studentEmail">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn"><i class="fas fa-save"></i> Save Student</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-list"></i> Students List</h3>
+                    <input type="text" id="searchStudent" class="search-input" placeholder="Search by name, roll no or class...">
+                    <div class="table-wrapper">
+                        <table id="studentsTable">
+                            <thead>
+                                <tr>
+                                    <th>Roll No</th>
+                                    <th>Name</th>
+                                    <th>Class</th>
+                                    <th>Section</th>
+                                    <th>Contact</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======== Marks Tab ======== -->
+            <div id="marksTab" class="tab-content">
+                <div class="card">
+                    <h3><i class="fas fa-pen"></i> Marksheet Management</h3>
+                    <p class="subtitle">Select student to record marks</p>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Student</label>
+                            <select id="marksStudentSelect"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Exam Type</label>
+                            <select id="examType">
+                                <option>Mid Term</option>
+                                <option>Final Term</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Total Marks</label>
+                            <input type="number" id="totalMarks" placeholder="Total Marks" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Obtained Marks</label>
+                            <input type="number" id="obtainedMarks" placeholder="Obtained Marks" min="0">
+                        </div>
+                    </div>
+                    <button id="saveMarksBtn" class="btn"><i class="fas fa-save"></i> Save Marks</button>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-history"></i> Marks History</h3>
+                    <div id="marksHistoryList"></div>
+                </div>
+            </div>
+
+            <!-- ======== Fee Tab ======== -->
+            <div id="feesTab" class="tab-content">
+                <div class="card">
+                    <h3><i class="fas fa-receipt"></i> Fee Management</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Student</label>
+                            <select id="feeStudentSelect"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Monthly Fee (PKR)</label>
+                            <input type="number" id="monthlyFee" placeholder="e.g., 5000" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Month</label>
+                            <input type="month" id="feeMonth">
+                        </div>
+                        <div class="form-group">
+                            <label>Amount Paid</label>
+                            <input type="number" id="paidAmountFee" min="0">
+                        </div>
+                    </div>
+                    <button id="recordFeeBtn" class="btn"><i class="fas fa-rupee-sign"></i> Record Payment</button>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-history"></i> Fee History</h3>
+                    <div id="feeHistoryList"></div>
+                </div>
+            </div>
+
+            <!-- ======== Admin Management Tab ======== -->
+            <div id="adminsTab" class="tab-content">
+                <div class="card">
+                    <h3><i class="fas fa-user-plus"></i> Create New Admin</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" id="newAdminUser" placeholder="Min 3 characters">
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="newAdminPass" placeholder="Min 6 characters">
+                        </div>
+                        <div class="form-group">
+                            <label>Email (for recovery)</label>
+                            <input type="email" id="newAdminEmail" placeholder="Email address">
+                        </div>
+                        <div class="form-group">
+                            <label>Security Answer (Favorite Subject)</label>
+                            <input type="text" id="newAdminSecurity" placeholder="e.g., Mathematics">
+                        </div>
+                        <div class="form-group">
+                            <label>Role</label>
+                            <select id="newAdminRole">
+                                <option>admin</option>
+                                <option>teacher</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button id="createAdminSubmitBtn" class="btn"><i class="fas fa-check"></i> Create Admin</button>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-list"></i> All Administrators</h3>
+                    <div id="adminsList"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ======================== SCRIPTS ======================== -->
+    <script src="js/utils.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/students.js"></script>
+    <script src="js/marks.js"></script>
+    <script src="js/fees.js"></script>
+    <script src="js/admins.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
